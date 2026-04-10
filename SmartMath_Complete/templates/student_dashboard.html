@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - SmartMath</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+        /* Custom pastel colors */
+        .bg-pastel-blue { background-color: #a8d8ff; }
+        .bg-pastel-lavender { background-color: #e0c7ff; }
+        .bg-pastel-pink { background-color: #ffd1df; }
+        .bg-pastel-peach { background-color: #ffe5b4; }
+        .bg-pastel-mint { background-color: #b7e3d0; }
+        .bg-pastel-yellow { background-color: #fff2b5; }
+        .bg-pastel-purple { background-color: #d9c2f0; }
+        .border-pastel-blue { border-color: #a8d8ff; }
+        .border-pastel-lavender { border-color: #e0c7ff; }
+        .border-pastel-pink { border-color: #ffd1df; }
+        .text-pastel-purple { color: #9b87b8; }
+        .text-pastel-blue { color: #6ba6d9; }
+        .from-pastel-peach { --tw-gradient-from: #ffe5b4; }
+        .to-pastel-pink { --tw-gradient-to: #ffd1df; }
+        .via-pastel-lavender { --tw-gradient-via: #e0c7ff; }
+    </style>
+</head>
+<body class="bg-white min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-pastel-purple text-white p-4">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="text-2xl font-bold">🎓 SmartMath</div>
+            <div class="flex items-center gap-4">
+                <span class="font-semibold">👋 Welcome, {{ session.full_name }}</span>
+                <a href="{{ url_for('logout') }}" class="px-4 py-2 bg-white text-pastel-purple rounded-lg font-semibold hover:bg-gray-100 transition">
+                    Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-pastel-purple mb-2">Student Dashboard</h1>
+            <p class="text-pastel-blue">{{ session.email }}</p>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="grid md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-pastel-peach bg-opacity-30 p-6 rounded-xl">
+                <p class="text-pastel-purple">Total Questions</p>
+                <p class="text-3xl font-bold text-pastel-peach">{{ total_attempts }}</p>
+            </div>
+            <div class="bg-pastel-mint bg-opacity-30 p-6 rounded-xl">
+                <p class="text-pastel-purple">Correct Answers</p>
+                <p class="text-3xl font-bold text-pastel-mint">{{ correct_attempts }}</p>
+            </div>
+            <div class="bg-pastel-blue bg-opacity-30 p-6 rounded-xl">
+                <p class="text-pastel-purple">Overall Accuracy</p>
+                <p class="text-3xl font-bold text-pastel-blue">{{ accuracy }}%</p>
+            </div>
+            <div class="bg-pastel-lavender bg-opacity-30 p-6 rounded-xl">
+                <p class="text-pastel-purple">Total Points</p>
+                <p class="text-3xl font-bold text-pastel-lavender">{{ total_points }}</p>
+            </div>
+        </div>
+
+        <!-- Math Operations -->
+        <h2 class="text-2xl font-bold text-pastel-purple mb-6">Choose Math Topic</h2>
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+            {% set operations = [
+                {'name': 'Addition', 'op': 'addition', 'icon': '➕', 'color': 'pastel-blue'},
+                {'name': 'Subtraction', 'op': 'subtraction', 'icon': '➖', 'color': 'pastel-lavender'},
+                {'name': 'Multiplication', 'op': 'multiplication', 'icon': '✖️', 'color': 'pastel-pink'},
+                {'name': 'Division', 'op': 'division', 'icon': '➗', 'color': 'pastel-peach'}
+            ] %}
+            
+            {% for op in operations %}
+            <a href="{{ url_for('quiz', operation=op.op) }}" 
+               class="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition transform hover:-translate-y-1 cursor-pointer border-2 border-{{ op.color }}">
+                <div class="text-6xl text-center mb-4">{{ op.icon }}</div>
+                <h3 class="text-xl font-bold text-center text-pastel-purple mb-3">{{ op.name }}</h3>
+                
+                {% if operation_stats[op.op] %}
+                <div class="text-center space-y-2">
+                    <p class="text-pastel-blue">
+                        <span class="font-semibold">{{ operation_stats[op.op].correct }}</span> correct
+                        out of <span class="font-semibold">{{ operation_stats[op.op].total }}</span>
+                    </p>
+                    <div class="flex items-center justify-center">
+                        <div class="w-full bg-pastel-lavender rounded-full h-2.5">
+                            <div class="bg-{{ op.color }} h-2.5 rounded-full" 
+                                 style="width: {{ operation_stats[op.op].accuracy }}%"></div>
+                        </div>
+                        <span class="ml-2 text-sm font-semibold text-pastel-blue">{{ operation_stats[op.op].accuracy|round(1) }}%</span>
+                    </div>
+                </div>
+                {% else %}
+                <p class="text-center text-pastel-blue">Not attempted yet</p>
+                {% endif %}
+                
+                <div class="text-center mt-4">
+                    <span class="inline-block px-4 py-1 bg-{{ op.color }} text-white rounded-full font-semibold">
+                        Start Quiz →
+                    </span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+
+        <!-- Badges Section -->
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-8 border-2 border-pastel-lavender">
+            <h2 class="text-2xl font-bold text-pastel-purple mb-6">🏆 Your Achievements</h2>
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                {% set badges = [
+                    {'name': 'First Steps', 'icon': '🌟', 'desc': '10 questions', 'earned': total_attempts >= 10},
+                    {'name': 'Perfect Score', 'icon': '🔥', 'desc': '100% accuracy', 'earned': accuracy == 100 and total_attempts >= 5},
+                    {'name': 'All-Rounder', 'icon': '🔄', 'desc': 'All 4 topics', 'earned': operation_stats.values()|selectattr('total', '>', 0)|list|length == 4},
+                    {'name': 'Math Master', 'icon': '👑', 'desc': '50+ questions', 'earned': total_attempts >= 50},
+                    {'name': 'Accuracy Pro', 'icon': '🎯', 'desc': '90%+ accuracy', 'earned': accuracy >= 90 and total_attempts >= 10},
+                    {'name': 'Quick Learner', 'icon': '⚡', 'desc': 'All easy topics', 'earned': True}
+                ] %}
+                
+                {% for badge in badges %}
+                <div class="text-center p-4 rounded-lg {% if badge.earned %}bg-pastel-yellow{% else %}bg-pastel-lavender bg-opacity-30 opacity-50{% endif %}">
+                    <div class="text-4xl mb-2">{{ badge.icon }}</div>
+                    <p class="font-bold {% if badge.earned %}text-pastel-purple{% else %}text-pastel-blue{% endif %}">{{ badge.name }}</p>
+                    <p class="text-sm {% if badge.earned %}text-pastel-blue{% else %}text-pastel-blue{% endif %}">{{ badge.desc }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="bg-white rounded-xl shadow-lg p-6 border-2 border-pastel-pink">
+            <h2 class="text-2xl font-bold text-pastel-purple mb-6">📊 Recent Activity</h2>
+            {% if total_attempts > 0 %}
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-pastel-lavender bg-opacity-30">
+                        <tr>
+                            <th class="p-3 text-left text-pastel-purple">Date</th>
+                            <th class="p-3 text-left text-pastel-purple">Topic</th>
+                            <th class="p-3 text-left text-pastel-purple">Question</th>
+                            <th class="p-3 text-left text-pastel-purple">Your Answer</th>
+                            <th class="p-3 text-left text-pastel-purple">Result</th>
+                            <th class="p-3 text-left text-pastel-purple">Points</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for attempt in user.attempts[-5:]|reverse %}
+                        <tr class="border-t border-pastel-lavender">
+                            <td class="p-3 text-pastel-blue">{{ attempt.timestamp.strftime('%Y-%m-%d') }}</td>
+                            <td class="p-3 capitalize text-pastel-blue">{{ attempt.operation }}</td>
+                            <td class="p-3 text-pastel-blue">{{ attempt.question.question_text if attempt.question else 'N/A' }}</td>
+                            <td class="p-3 text-pastel-blue">{{ attempt.user_answer }}</td>
+                            <td class="p-3">
+                                {% if attempt.is_correct %}
+                                <span class="px-3 py-1 bg-pastel-mint text-white rounded-full text-sm">Correct</span>
+                                {% else %}
+                                <span class="px-3 py-1 bg-pastel-pink text-white rounded-full text-sm">Incorrect</span>
+                                {% endif %}
+                            </td>
+                            <td class="p-3 font-bold text-pastel-peach">{{ attempt.points_earned }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-center text-pastel-blue py-8">No activity yet. Start your first quiz!</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

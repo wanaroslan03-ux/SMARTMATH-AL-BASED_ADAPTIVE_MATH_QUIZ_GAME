@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - SmartMath</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+    /* Custom pastel colors */
+    .bg-pastel-blue { background-color: #a8d8ff; }
+    .bg-pastel-lavender { background-color: #e0c7ff; }
+    .bg-pastel-pink { background-color: #ffd1df; }
+    .bg-pastel-peach { background-color: #ffe5b4; }
+    .bg-pastel-mint { background-color: #b7e3d0; }
+    .bg-pastel-yellow { background-color: #fff2b5; }
+    .bg-pastel-purple { background-color: #d9c2f0; }
+    .border-pastel-blue { border-color: #a8d8ff; }
+    .border-pastel-lavender { border-color: #e0c7ff; }
+    .border-pastel-pink { border-color: #ffd1df; }
+    .text-pastel-purple { color: #9b87b8; }
+    .text-pastel-blue { color: #6ba6d9; }
+    .from-pastel-peach { --tw-gradient-from: #ffe5b4; }
+    .to-pastel-pink { --tw-gradient-to: #ffd1df; }
+    .via-pastel-lavender { --tw-gradient-via: #e0c7ff; }
+    </style>
+</head>
+<body class="bg-pastel-yellow min-h-screen flex items-center justify-center p-4">
+    <div class="max-w-md w-full">
+        <!-- Back Button -->
+        <a href="{{ url_for('home') }}" class="inline-block mb-6 px-4 py-2 bg-pastel-purple text-white rounded-lg hover:bg-purple-300 transition">
+            ← Back to Home
+        </a>
+
+        <!-- Register Card -->
+        <div class="bg-white p-8 rounded-2xl shadow-xl">
+            <div class="text-center mb-8">
+                <div class="text-6xl mb-4">📝</div>
+                <h1 class="text-3xl font-bold text-pastel-purple mb-2">Registration</h1>
+                <p class="text-pastel-blue">Choose your role and register</p>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="mb-4 p-4 rounded-lg {% if category == 'error' %}bg-pastel-pink text-pastel-purple{% else %}bg-pastel-mint text-pastel-purple{% endif %}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('register') }}" class="space-y-6">
+                <!-- Role Selection -->
+                <div>
+                    <label class="block text-pastel-purple font-semibold mb-3">
+                        Register as *
+                    </label>
+                    <div class="grid grid-cols-2 gap-4">
+                        <label class="flex items-center p-4 bg-pastel-peach rounded-lg border-2 border-pastel-pink cursor-pointer hover:bg-pastel-pink transition">
+                            <input type="radio" name="role" value="student" checked class="mr-3">
+                            <div>
+                                <span class="text-2xl mr-2">👨‍🎓</span>
+                                <span class="font-semibold text-pastel-purple">Student</span>
+                            </div>
+                        </label>
+                        <label class="flex items-center p-4 bg-pastel-lavender rounded-lg border-2 border-pastel-blue cursor-pointer hover:bg-pastel-blue transition">
+                            <input type="radio" name="role" value="teacher" class="mr-3">
+                            <div>
+                                <span class="text-2xl mr-2">👨‍🏫</span>
+                                <span class="font-semibold text-pastel-purple">Teacher</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Full Name -->
+                <div>
+                    <label for="full_name" class="block text-pastel-purple font-semibold mb-2">
+                        Full Name *
+                    </label>
+                    <input 
+                        type="text" 
+                        id="full_name" 
+                        name="full_name" 
+                        required
+                        class="w-full px-4 py-3 rounded-lg border-2 border-pastel-pink focus:outline-none focus:border-pastel-purple bg-pastel-yellow bg-opacity-30"
+                        placeholder="Enter your full name"
+                        autofocus
+                    >
+                </div>
+
+                <!-- Email for Student (NEW) -->
+                <div id="student-email-field">
+                    <label for="student_email" class="block text-pastel-purple font-semibold mb-2">
+                        Email Address
+                    </label>
+                    <input 
+                        type="email" 
+                        id="student_email" 
+                        name="student_email" 
+                        class="w-full px-4 py-3 rounded-lg border-2 border-pastel-pink focus:outline-none focus:border-pastel-purple bg-pastel-yellow bg-opacity-30"
+                        placeholder="Enter your email (optional)"
+                    >
+                    <p class="text-sm text-pastel-blue mt-2">
+                        Optional - will be auto-generated if left empty
+                    </p>
+                </div>
+
+                <!-- Email Field for Teacher (Original) -->
+                <div id="teacher-email-field" class="hidden">
+                    <label for="teacher_email" class="block text-pastel-purple font-semibold mb-2">
+                        Email Address *
+                    </label>
+                    <input 
+                        type="email" 
+                        id="teacher_email" 
+                        name="teacher_email" 
+                        class="w-full px-4 py-3 rounded-lg border-2 border-pastel-blue focus:outline-none focus:border-pastel-purple bg-pastel-yellow bg-opacity-30"
+                        placeholder="Enter your email"
+                    >
+                </div>
+
+                <!-- Age Field (Only for Students) -->
+                <div id="age-field">
+                    <label for="age" class="block text-pastel-purple font-semibold mb-2">
+                        Age (5-10 years) *
+                    </label>
+                    <select 
+                        id="age" 
+                        name="age" 
+                        class="w-full px-4 py-3 rounded-lg border-2 border-pastel-pink focus:outline-none focus:border-pastel-purple bg-pastel-yellow bg-opacity-30"
+                    >
+                        <option value="">Select your age</option>
+                        <option value="5">5 years old</option>
+                        <option value="6">6 years old</option>
+                        <option value="7">7 years old</option>
+                        <option value="8">8 years old</option>
+                        <option value="9">9 years old</option>
+                        <option value="10">10 years old</option>
+                    </select>
+                    <p class="text-sm text-pastel-blue mt-2">
+                        Age helps us adjust difficulty level
+                    </p>
+                </div>
+
+                <!-- Secret Key for Teacher (Optional) -->
+                <div id="teacher-secret-field" class="hidden">
+                    <label for="secret_key" class="block text-pastel-purple font-semibold mb-2">
+                        Teacher Secret Key
+                    </label>
+                    <input 
+                        type="password" 
+                        id="secret_key" 
+                        name="secret_key" 
+                        class="w-full px-4 py-3 rounded-lg border-2 border-pastel-blue focus:outline-none focus:border-pastel-purple bg-pastel-yellow bg-opacity-30"
+                        placeholder="Enter secret key (optional)"
+                    >
+                    <p class="text-sm text-pastel-blue mt-2">
+                        Leave empty for regular teacher account
+                    </p>
+                </div>
+
+                <button 
+                    type="submit"
+                    class="w-full py-3 bg-pastel-mint text-white font-bold rounded-lg hover:bg-green-300 transition"
+                >
+                    Register
+                </button>
+            </form>
+
+            <div class="mt-8 pt-6 border-t border-pastel-lavender">
+                <p class="text-center text-pastel-blue">Already have an account?</p>
+                <a href="{{ url_for('login') }}" 
+                   class="block w-full py-3 bg-pastel-pink text-white font-bold rounded-lg text-center hover:bg-pink-300 transition mt-3">
+                    Login Here
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript for dynamic form fields -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const studentRadio = document.querySelector('input[value="student"]');
+            const teacherRadio = document.querySelector('input[value="teacher"]');
+            
+            // Email fields
+            const studentEmailField = document.getElementById('student-email-field');
+            const teacherEmailField = document.getElementById('teacher-email-field');
+            
+            // Other fields
+            const ageField = document.getElementById('age-field');
+            const teacherSecretField = document.getElementById('teacher-secret-field');
+            
+            // Inputs
+            const studentEmail = document.getElementById('student_email');
+            const teacherEmail = document.getElementById('teacher_email');
+            const ageSelect = document.getElementById('age');
+            const secretKeyInput = document.getElementById('secret_key');
+
+            function updateFields() {
+                if (teacherRadio.checked) {
+                    // Teacher selected
+                    studentEmailField.classList.add('hidden');
+                    teacherEmailField.classList.remove('hidden');
+                    ageField.classList.add('hidden');
+                    teacherSecretField.classList.remove('hidden');
+                    
+                    // Update required fields
+                    studentEmail.required = false;
+                    teacherEmail.required = true;
+                    ageSelect.required = false;
+                    
+                    // Clear values
+                    ageSelect.value = '';
+                    studentEmail.value = '';
+                } else {
+                    // Student selected
+                    studentEmailField.classList.remove('hidden');
+                    teacherEmailField.classList.add('hidden');
+                    ageField.classList.remove('hidden');
+                    teacherSecretField.classList.add('hidden');
+                    
+                    // Update required fields
+                    studentEmail.required = false;  // Email optional for students
+                    teacherEmail.required = false;
+                    ageSelect.required = true;
+                    
+                    // Clear values
+                    teacherEmail.value = '';
+                    secretKeyInput.value = '';
+                }
+            }
+
+            studentRadio.addEventListener('change', updateFields);
+            teacherRadio.addEventListener('change', updateFields);
+
+            // Initial update
+            updateFields();
+        });
+    </script>
+</body>
+</html>

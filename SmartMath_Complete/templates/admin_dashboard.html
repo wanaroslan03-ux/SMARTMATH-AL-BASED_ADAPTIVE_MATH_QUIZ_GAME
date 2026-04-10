@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - SmartMath</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        /* Custom pastel colors */
+        .bg-pastel-blue { background-color: #a8d8ff; }
+        .bg-pastel-lavender { background-color: #e0c7ff; }
+        .bg-pastel-pink { background-color: #ffd1df; }
+        .bg-pastel-peach { background-color: #ffe5b4; }
+        .bg-pastel-mint { background-color: #b7e3d0; }
+        .bg-pastel-yellow { background-color: #fff2b5; }
+        .bg-pastel-purple { background-color: #d9c2f0; }
+        .border-pastel-blue { border-color: #a8d8ff; }
+        .border-pastel-lavender { border-color: #e0c7ff; }
+        .border-pastel-pink { border-color: #ffd1df; }
+        .text-pastel-purple { color: #9b87b8; }
+        .text-pastel-blue { color: #6ba6d9; }
+        .from-pastel-peach { --tw-gradient-from: #ffe5b4; }
+        .to-pastel-pink { --tw-gradient-to: #ffd1df; }
+        .via-pastel-lavender { --tw-gradient-via: #e0c7ff; }
+    </style>
+</head>
+<body class="bg-white min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-pastel-purple text-white p-4">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="text-2xl font-bold">🎓 SmartMath Admin</div>
+            <div class="flex items-center gap-4">
+                <span class="font-semibold">🔧 {{ session.full_name }}</span>
+                <a href="{{ url_for('logout') }}" class="px-4 py-2 bg-white text-pastel-purple rounded-lg font-semibold hover:bg-gray-100 transition">
+                    Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-pastel-purple mb-2">Admin Dashboard</h1>
+            <p class="text-pastel-blue">System-wide analytics and management</p>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="grid md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-pastel-blue p-6 rounded-xl">
+                <p class="text-pastel-purple">Total Users</p>
+                <p class="text-3xl font-bold text-white">{{ total_users }}</p>
+                <div class="flex justify-between text-sm text-white mt-2">
+                    <span>{{ students }} Students</span>
+                    <span>{{ teachers }} Teachers</span>
+                    <span>{{ admins }} Admins</span>
+                </div>
+            </div>
+            
+            <div class="bg-pastel-mint p-6 rounded-xl">
+                <p class="text-pastel-purple">Total Questions</p>
+                <p class="text-3xl font-bold text-white">{{ total_questions }}</p>
+                <div class="text-sm text-white mt-2">
+                    Across all operations
+                </div>
+            </div>
+            
+            <div class="bg-pastel-peach p-6 rounded-xl">
+                <p class="text-pastel-purple">Total Attempts</p>
+                <p class="text-3xl font-bold text-white">{{ total_attempts }}</p>
+                <div class="text-sm text-white mt-2">
+                    By all students
+                </div>
+            </div>
+            
+            <div class="bg-pastel-lavender p-6 rounded-xl">
+                <p class="text-pastel-purple">System Accuracy</p>
+                <p class="text-3xl font-bold text-white">{{ system_accuracy }}%</p>
+                <div class="text-sm text-white mt-2">
+                    Overall performance
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Cards -->
+        <div class="grid md:grid-cols-3 gap-6 mb-8">
+            <a href="#user-section" 
+               class="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition transform hover:-translate-y-1 border-2 border-pastel-lavender">
+                <div class="text-4xl mb-4">👥</div>
+                <h3 class="text-xl font-bold text-pastel-purple mb-2">User Management</h3>
+                <p class="text-pastel-blue">View all users and their roles</p>
+            </a>
+            
+            <a href="#questions-section" 
+               class="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition transform hover:-translate-y-1 border-2 border-pastel-pink">
+                <div class="text-4xl mb-4">📚</div>
+                <h3 class="text-xl font-bold text-pastel-purple mb-2">Question Database</h3>
+                <p class="text-pastel-blue">Manage all system questions</p>
+            </a>
+            
+            <div class="bg-white p-6 rounded-xl shadow-lg border-2 border-pastel-mint">
+                <div class="text-4xl mb-4">📊</div>
+                <h3 class="text-xl font-bold text-pastel-purple mb-2">System Analytics</h3>
+                <p class="text-pastel-blue">View usage statistics and trends</p>
+            </div>
+        </div>
+
+        <!-- Operation Performance -->
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-8 fade-in border-2 border-pastel-lavender">
+            <h2 class="text-2xl font-bold text-pastel-purple mb-6">📊 Performance by Operation</h2>
+            <div class="grid md:grid-cols-4 gap-6">
+                {% set operations = [
+                    {'name': 'Addition', 'op': 'addition', 'icon': '➕', 'color': 'pastel-blue'},
+                    {'name': 'Subtraction', 'op': 'subtraction', 'icon': '➖', 'color': 'pastel-mint'},
+                    {'name': 'Multiplication', 'op': 'multiplication', 'icon': '✖️', 'color': 'pastel-pink'},
+                    {'name': 'Division', 'op': 'division', 'icon': '➗', 'color': 'pastel-peach'}
+                ] %}
+                
+                {% for op in operations %}
+                <div class="text-center p-6 rounded-xl bg-{{ op.color }}">
+                    <div class="text-5xl mb-4">{{ op.icon }}</div>
+                    <h3 class="font-bold text-white mb-2">{{ op.name }}</h3>
+                    <p class="text-3xl font-bold text-white">
+                        {{ question_stats[op.op] }}
+                    </p>
+                    <p class="text-white mt-2">Questions</p>
+                    <div class="mt-4">
+                        <div class="w-full bg-white bg-opacity-30 rounded-full h-2">
+                            <div class="bg-white h-2 rounded-full" 
+                                 style="width: {{ (question_stats[op.op] / total_questions * 100) if total_questions > 0 else 0 }}%"></div>
+                        </div>
+                        <p class="text-sm text-white mt-1">
+                            {{ ((question_stats[op.op] / total_questions * 100)|round(1) if total_questions > 0 else 0) }}%
+                        </p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- User Management Section - UPDATED WITH EDIT/DELETE -->
+        <div id="user-section" class="bg-white rounded-xl shadow-lg p-6 mb-8 fade-in border-2 border-pastel-pink">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-pastel-purple">👥 All System Users</h2>
+                <button onclick="showAddUserModal()" 
+                        class="px-4 py-2 bg-pastel-mint text-white rounded-lg font-semibold hover:bg-green-300 transition">
+                    + Add New User
+                </button>
+            </div>
+            
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-gradient-to-r from-pastel-blue to-pastel-mint text-pastel-purple">
+                        <tr>
+                            <th class="p-4 text-left">Name</th>
+                            <th class="p-4 text-left">Email</th>
+                            <th class="p-4 text-left">Role</th>
+                            <th class="p-4 text-left">Age</th>
+                            <th class="p-4 text-left">Joined</th>
+                            <th class="p-4 text-left">Status</th>
+                            <th class="p-4 text-left">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr class="border-t border-pastel-lavender hover:bg-pastel-yellow" id="user-row-{{ user.id }}">
+                            <td class="p-4 font-semibold text-pastel-purple">{{ user.full_name }}</td>
+                            <td class="p-4 text-pastel-blue">{{ user.email }}</td>
+                            <td class="p-4">
+                                {% if user.role == 'student' %}
+                                <span class="px-3 py-1 bg-pastel-blue text-white rounded-full font-bold">Student</span>
+                                {% elif user.role == 'teacher' %}
+                                <span class="px-3 py-1 bg-pastel-mint text-white rounded-full font-bold">Teacher</span>
+                                {% elif user.role == 'admin' %}
+                                <span class="px-3 py-1 bg-pastel-purple text-white rounded-full font-bold">Admin</span>
+                                {% endif %}
+                            </td>
+                            <td class="p-4 text-pastel-blue">
+                                {% if user.age %}
+                                {{ user.age }} years
+                                {% else %}
+                                <span class="text-gray-400">-</span>
+                                {% endif %}
+                            </td>
+                            <td class="p-4 text-pastel-blue">{{ user.created_at.strftime('%Y-%m-%d') }}</td>
+                            <td class="p-4">
+                                {% if user.role == 'student' %}
+                                    {% set attempts_count = user.attempts|length %}
+                                    {% if attempts_count == 0 %}
+                                    <span class="px-3 py-1 bg-gray-100 text-gray-500 rounded-full text-sm">Inactive</span>
+                                    {% elif attempts_count < 5 %}
+                                    <span class="px-3 py-1 bg-pastel-peach text-white rounded-full text-sm">Beginner</span>
+                                    {% elif attempts_count < 20 %}
+                                    <span class="px-3 py-1 bg-pastel-mint text-white rounded-full text-sm">Active</span>
+                                    {% else %}
+                                    <span class="px-3 py-1 bg-pastel-blue text-white rounded-full text-sm">Advanced</span>
+                                    {% endif %}
+                                {% else %}
+                                <span class="text-gray-400">-</span>
+                                {% endif %}
+                            </td>
+                            <td class="p-4">
+                                <div class="flex gap-2">
+                                    <button onclick="editUser({{ user.id }})" 
+                                            class="px-3 py-1 bg-pastel-blue text-white rounded-lg text-sm hover:bg-blue-300 transition">
+                                        ✏️ Edit
+                                    </button>
+                                    {% if user.id != session.user_id %}
+                                    <button onclick="deleteUser({{ user.id }}, '{{ user.full_name }}')" 
+                                            class="px-3 py-1 bg-pastel-pink text-white rounded-lg text-sm hover:bg-pink-300 transition">
+                                        🗑️ Delete
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- User Statistics -->
+            <div class="grid md:grid-cols-4 gap-6 mt-8 pt-8 border-t border-pastel-lavender">
+                <div class="text-center p-4 bg-pastel-blue bg-opacity-20 rounded-xl">
+                    <p class="text-pastel-purple">Total Students</p>
+                    <p class="text-3xl font-bold text-pastel-blue">{{ students }}</p>
+                    <p class="text-sm text-pastel-blue">
+                        {{ ((students / total_users * 100)|round(1) if total_users > 0 else 0) }}%
+                    </p>
+                </div>
+                
+                <div class="text-center p-4 bg-pastel-mint bg-opacity-20 rounded-xl">
+                    <p class="text-pastel-purple">Active Students</p>
+                    <p class="text-3xl font-bold text-pastel-mint">
+                        {% set active_students = 0 %}
+                        {% for user in users %}
+                            {% if user.role == 'student' and user.attempts|length > 0 %}
+                                {% set active_students = active_students + 1 %}
+                            {% endif %}
+                        {% endfor %}
+                        {{ active_students }}
+                    </p>
+                    <p class="text-sm text-pastel-mint">With quiz attempts</p>
+                </div>
+                
+                <div class="text-center p-4 bg-pastel-peach bg-opacity-20 rounded-xl">
+                    <p class="text-pastel-purple">Teachers</p>
+                    <p class="text-3xl font-bold text-pastel-peach">{{ teachers }}</p>
+                    <p class="text-sm text-pastel-peach">
+                        {{ ((teachers / total_users * 100)|round(1) if total_users > 0 else 0) }}%
+                    </p>
+                </div>
+                
+                <div class="text-center p-4 bg-pastel-lavender bg-opacity-20 rounded-xl">
+                    <p class="text-pastel-purple">Admins</p>
+                    <p class="text-3xl font-bold text-pastel-lavender">{{ admins }}</p>
+                    <p class="text-sm text-pastel-lavender">
+                        {{ ((admins / total_users * 100)|round(1) if total_users > 0 else 0) }}%
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Question Database Section -->
+        <div id="questions-section" class="bg-white rounded-xl shadow-lg p-6 mb-8 fade-in border-2 border-pastel-blue">
+            <h2 class="text-2xl font-bold text-pastel-purple mb-6">📚 Question Database</h2>
+            
+            <!-- Question Statistics -->
+            <div class="grid md:grid-cols-3 gap-6 mb-8">
+                <div class="text-center p-6 bg-gradient-to-r from-pastel-blue to-pastel-mint rounded-xl">
+                    <p class="text-pastel-purple">Total Questions</p>
+                    <p class="text-4xl font-bold text-pastel-purple">{{ total_questions }}</p>
+                </div>
+                
+                <div class="text-center p-6 bg-gradient-to-r from-pastel-mint to-pastel-peach rounded-xl">
+                    <p class="text-pastel-purple">Average per Operation</p>
+                    <p class="text-4xl font-bold text-pastel-purple">
+                        {{ (total_questions / 4)|round|int if total_questions > 0 else 0 }}
+                    </p>
+                </div>
+                
+                <div class="text-center p-6 bg-gradient-to-r from-pastel-peach to-pastel-pink rounded-xl">
+                    <p class="text-pastel-purple">Difficulty Distribution</p>
+                    <p class="text-xl font-bold text-pastel-purple">
+                        Easy: {{ question_stats.get('easy_count', 0) }} | 
+                        Medium: {{ question_stats.get('medium_count', 0) }} | 
+                        Hard: {{ question_stats.get('hard_count', 0) }}
+                    </p>
+                </div>
+            </div>
+
+            <!-- Questions by Operation Table -->
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-gradient-to-r from-pastel-purple to-pastel-pink text-pastel-purple">
+                        <tr>
+                            <th class="p-4 text-left">Operation</th>
+                            <th class="p-4 text-left">Easy</th>
+                            <th class="p-4 text-left">Medium</th>
+                            <th class="p-4 text-left">Hard</th>
+                            <th class="p-4 text-left">Total</th>
+                            <th class="p-4 text-left">Percentage</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% set operations = ['addition', 'subtraction', 'multiplication', 'division'] %}
+                        {% for op in operations %}
+                        <tr class="border-t border-pastel-lavender">
+                            <td class="p-4 font-semibold text-pastel-purple capitalize">
+                                {% if op == 'addition' %}➕ Addition
+                                {% elif op == 'subtraction' %}➖ Subtraction
+                                {% elif op == 'multiplication' %}✖️ Multiplication
+                                {% else %}➗ Division
+                                {% endif %}
+                            </td>
+                            <td class="p-4">
+                                {% set easy_count = question_stats.get(op + '_easy', 0) %}
+                                <span class="px-3 py-1 bg-pastel-mint text-white rounded-full">{{ easy_count }}</span>
+                            </td>
+                            <td class="p-4">
+                                {% set medium_count = question_stats.get(op + '_medium', 0) %}
+                                <span class="px-3 py-1 bg-pastel-peach text-white rounded-full">{{ medium_count }}</span>
+                            </td>
+                            <td class="p-4">
+                                {% set hard_count = question_stats.get(op + '_hard', 0) %}
+                                <span class="px-3 py-1 bg-pastel-pink text-white rounded-full">{{ hard_count }}</span>
+                            </td>
+                            <td class="p-4 font-bold text-pastel-blue">{{ question_stats[op] }}</td>
+                            <td class="p-4">
+                                <div class="flex items-center">
+                                    <div class="w-32 bg-pastel-lavender rounded-full h-2.5 mr-3">
+                                        <div class="h-2.5 rounded-full bg-pastel-blue" 
+                                             style="width: {{ (question_stats[op] / total_questions * 100) if total_questions > 0 else 0 }}%"></div>
+                                    </div>
+                                    <span class="text-pastel-blue">{{ ((question_stats[op] / total_questions * 100)|round(1) if total_questions > 0 else 0) }}%</span>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- System Usage Analytics -->
+        <div class="bg-white rounded-xl shadow-lg p-6 fade-in border-2 border-pastel-mint">
+            <h2 class="text-2xl font-bold text-pastel-purple mb-6">📈 System Usage Analytics</h2>
+            
+            <div class="grid md:grid-cols-2 gap-8">
+                <div>
+                    <h3 class="text-xl font-bold text-pastel-blue mb-4">User Activity</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <p class="text-pastel-purple mb-1">Daily Active Users</p>
+                            <div class="flex items-center">
+                                <div class="w-full bg-pastel-lavender rounded-full h-3">
+                                    <div class="bg-pastel-mint h-3 rounded-full" style="width: 75%"></div>
+                                </div>
+                                <span class="ml-3 font-bold text-pastel-blue">75%</span>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <p class="text-pastel-purple mb-1">Weekly Quiz Attempts</p>
+                            <div class="flex items-center">
+                                <div class="w-full bg-pastel-lavender rounded-full h-3">
+                                    <div class="bg-pastel-blue h-3 rounded-full" style="width: 60%"></div>
+                                </div>
+                                <span class="ml-3 font-bold text-pastel-blue">60%</span>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <p class="text-pastel-purple mb-1">Monthly Growth</p>
+                            <div class="flex items-center">
+                                <div class="w-full bg-pastel-lavender rounded-full h-3">
+                                    <div class="bg-pastel-peach h-3 rounded-full" style="width: 45%"></div>
+                                </div>
+                                <span class="ml-3 font-bold text-pastel-blue">45%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="text-xl font-bold text-pastel-blue mb-4">Popular Topics</h3>
+                    <div class="space-y-4">
+                        {% set operation_stats = {
+                            'addition': question_stats.addition,
+                            'subtraction': question_stats.subtraction,
+                            'multiplication': question_stats.multiplication,
+                            'division': question_stats.division
+                        } %}
+                        
+                        {% for op_name, op_count in operation_stats.items() %}
+                        {% set percentage = (op_count / total_questions * 100) if total_questions > 0 else 0 %}
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-pastel-purple capitalize">{{ op_name }}</span>
+                                <span class="font-bold text-pastel-blue">{{ percentage|round(1) }}%</span>
+                            </div>
+                            <div class="w-full bg-pastel-lavender rounded-full h-3">
+                                <div class="h-3 rounded-full 
+                                    {% if op_name == 'addition' %}bg-pastel-blue
+                                    {% elif op_name == 'subtraction' %}bg-pastel-mint
+                                    {% elif op_name == 'multiplication' %}bg-pastel-pink
+                                    {% else %}bg-pastel-peach{% endif %}" 
+                                     style="width: {{ percentage }}%"></div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- System Actions -->
+            <div class="mt-8 pt-8 border-t border-pastel-lavender">
+                <h3 class="text-xl font-bold text-pastel-blue mb-4">🔧 System Actions</h3>
+                <div class="grid md:grid-cols-3 gap-4">
+                    <button onclick="alert('Backup feature coming soon!')" 
+                            class="p-4 bg-pastel-blue text-white rounded-xl font-bold hover:bg-blue-300 transition">
+                        🔄 Backup Database
+                    </button>
+                    <button onclick="alert('Export feature coming soon!')" 
+                            class="p-4 bg-pastel-mint text-white rounded-xl font-bold hover:bg-green-300 transition">
+                        📥 Export Reports
+                    </button>
+                    <button onclick="alert('Settings feature coming soon!')" 
+                            class="p-4 bg-pastel-pink text-white rounded-xl font-bold hover:bg-pink-300 transition">
+                        🛠️ System Settings
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add User Modal -->
+    <div id="addUserModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold text-pastel-purple">Add New User</h3>
+                <button onclick="closeAddUserModal()" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+            </div>
+            
+            <form id="addUserForm" onsubmit="submitAddUser(event)">
+                <div class="mb-4">
+                    <label class="block text-pastel-blue font-semibold mb-2">Full Name *</label>
+                    <input type="text" id="new_user_name" required
+                           class="w-full px-4 py-2 rounded-lg border-2 border-pastel-lavender focus:outline-none focus:border-pastel-purple">
+                </div>
+                
+                <div class="mb-4">
+                    <label class="block text-pastel-blue font-semibold mb-2">Email *</label>
+                    <input type="email" id="new_user_email" required
+                           class="w-full px-4 py-2 rounded-lg border-2 border-pastel-lavender focus:outline-none focus:border-pastel-purple">
+                </div>
+                
+                <div class="mb-4">
+                    <label class="block text-pastel-blue font-semibold mb-2">Role *</label>
+                    <select id="new_user_role" required
+                            class="w-full px-4 py-2 rounded-lg border-2 border-pastel-lavender focus:outline-none focus:border-pastel-purple">
+                        <option value="student">Student</option>
+                        <option value="teacher">Teacher</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                
+                <div class="mb-4" id="new_user_age_container">
+                    <label class="block text-pastel-blue font-semibold mb-2">Age (for students)</label>
+                    <select id="new_user_age" class="w-full px-4 py-2 rounded-lg border-2 border-pastel-lavender focus:outline-none focus:border-pastel-purple">
+                        <option value="">Select age</option>
+                        <option value="5">5 years</option>
+                        <option value="6">6 years</option>
+                        <option value="7">7 years</option>
+                        <option value="8">8 years</option>
+                        <option value="9">9 years</option>
+                        <option value="10">10 years</option>
+                    </select>
+                </div>
+                
+                <div class="flex gap-3 mt-6">
+                    <button type="submit" class="flex-1 py-2 bg-pastel-mint text-white rounded-lg font-semibold hover:bg-green-300 transition">
+                        Add User
+                    </button>
+                    <button type="button" onclick="closeAddUserModal()" class="flex-1 py-2 bg-pastel-lavender text-white rounded-lg font-semibold hover:bg-purple-300 transition">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit User Modal -->
+    <div id="editUserModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold text-pastel-purple">Edit User</h3>
+                <button onclick="closeEditUserModal()" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+            </div>
+            
+            <form id="editUserForm" onsubmit="submitEditUser(event)">
+                <input type="hidden" id="edit_user_id">
+                
+                <div class="mb-4">
+                    <label class="block text-pastel-blue font-semibold mb-2">Full Name *</label>
+                    <input type="text" id="edit_user_name" required
+                           class="w-full px-4 py-2 rounded-lg border-2 border-pastel-lavender focus:outline-none focus:border-pastel-purple">
+                </div>
+                
+                <div class="mb-4">
+                    <label class="block text-pastel-blue font-semibold mb-2">Email *</label>
+                    <input type="email" id="edit_user_email" required
+                           class="w-full px-4 py-2 rounded-lg border-2 border-pastel-lavender focus:outline-none focus:border-pastel-purple">
+                </div>
+                
+                <div class="mb-4">
+                    <label class="block text-pastel-blue font-semibold mb-2">Role *</label>
+                    <select id="edit_user_role" required
+                            class="w-full px-4 py-2 rounded-lg border-2 border-pastel-lavender focus:outline-none focus:border-pastel-purple">
+                        <option value="student">Student</option>
+                        <option value="teacher">Teacher</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                
+                <div class="mb-4" id="edit_user_age_container">
+                    <label class="block text-pastel-blue font-semibold mb-2">Age (for students)</label>
+                    <select id="edit_user_age" class="w-full px-4 py-2 rounded-lg border-2 border-pastel-lavender focus:outline-none focus:border-pastel-purple">
+                        <option value="">Select age</option>
+                        <option value="5">5 years</option>
+                        <option value="6">6 years</option>
+                        <option value="7">7 years</option>
+                        <option value="8">8 years</option>
+                        <option value="9">9 years</option>
+                        <option value="10">10 years</option>
+                    </select>
+                </div>
+                
+                <div class="flex gap-3 mt-6">
+                    <button type="submit" class="flex-1 py-2 bg-pastel-blue text-white rounded-lg font-semibold hover:bg-blue-300 transition">
+                        Save Changes
+                    </button>
+                    <button type="button" onclick="closeEditUserModal()" class="flex-1 py-2 bg-pastel-lavender text-white rounded-lg font-semibold hover:bg-purple-300 transition">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script>
+    // Show/Hide Age field based on role
+    function toggleAgeField(role, containerId) {
+        const ageContainer = document.getElementById(containerId);
+        if (ageContainer) {
+            if (role === 'student') {
+                ageContainer.style.display = 'block';
+            } else {
+                ageContainer.style.display = 'none';
+            }
+        }
+    }
+
+    // Add User Modal
+    function showAddUserModal() {
+        const modal = document.getElementById('addUserModal');
+        if (modal) {
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        // Reset form
+        const nameInput = document.getElementById('new_user_name');
+        const emailInput = document.getElementById('new_user_email');
+        const roleSelect = document.getElementById('new_user_role');
+        const ageSelect = document.getElementById('new_user_age');
+        
+        if (nameInput) nameInput.value = '';
+        if (emailInput) emailInput.value = '';
+        if (roleSelect) roleSelect.value = 'student';
+        if (ageSelect) ageSelect.value = '';
+        toggleAgeField('student', 'new_user_age_container');
+    }
+
+    function closeAddUserModal() {
+        const modal = document.getElementById('addUserModal');
+        if (modal) {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+    }
+
+    async function submitAddUser(event) {
+        event.preventDefault();
+        
+        const name = document.getElementById('new_user_name').value.trim();
+        const email = document.getElementById('new_user_email').value.trim();
+        const role = document.getElementById('new_user_role').value;
+        const age = document.getElementById('new_user_age').value;
+        
+        if (!name || !email) {
+            alert('Please fill all required fields');
+            return;
+        }
+        
+        try {
+            const response = await fetch('/api/user', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    full_name: name,
+                    email: email,
+                    role: role,
+                    age: role === 'student' ? (age ? parseInt(age) : null) : null
+                })
+            });
+            
+            const result = await response.json();
+            
+            if (response.ok) {
+                alert('User added successfully!');
+                closeAddUserModal();
+                location.reload();
+            } else {
+                alert('Error: ' + result.error);
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('An error occurred while adding the user.');
+        }
+    }
+
+    // Edit User Modal
+    function editUser(userId) {
+        const row = document.getElementById(`user-row-${userId}`);
+        if (!row) {
+            console.error('User row not found');
+            return;
+        }
+        
+        const cells = row.cells;
+        const name = cells[0].innerText;
+        const email = cells[1].innerText;
+        const roleSpan = cells[2].innerText;
+        const ageText = cells[3].innerText;
+        
+        let role = 'student';
+        if (roleSpan.includes('Teacher')) role = 'teacher';
+        if (roleSpan.includes('Admin')) role = 'admin';
+        
+        let age = '';
+        if (ageText !== '-' && ageText.includes('years')) {
+            age = ageText.split(' ')[0];
+        }
+        
+        document.getElementById('edit_user_id').value = userId;
+        document.getElementById('edit_user_name').value = name;
+        document.getElementById('edit_user_email').value = email;
+        document.getElementById('edit_user_role').value = role;
+        document.getElementById('edit_user_age').value = age;
+        
+        toggleAgeField(role, 'edit_user_age_container');
+        
+        const modal = document.getElementById('editUserModal');
+        if (modal) {
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+    }
+
+    function closeEditUserModal() {
+        const modal = document.getElementById('editUserModal');
+        if (modal) {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+    }
+
+    async function submitEditUser(event) {
+        event.preventDefault();
+        
+        const userId = document.getElementById('edit_user_id').value;
+        const name = document.getElementById('edit_user_name').value.trim();
+        const email = document.getElementById('edit_user_email').value.trim();
+        const role = document.getElementById('edit_user_role').value;
+        const age = document.getElementById('edit_user_age').value;
+        
+        if (!name || !email) {
+            alert('Please fill all required fields');
+            return;
+        }
+        
+        try {
+            const response = await fetch(`/api/user/${userId}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    full_name: name,
+                    email: email,
+                    role: role,
+                    age: role === 'student' ? (age ? parseInt(age) : null) : null
+                })
+            });
+            
+            const result = await response.json();
+            
+            if (response.ok) {
+                alert('User updated successfully!');
+                closeEditUserModal();
+                location.reload();
+            } else {
+                alert('Error: ' + result.error);
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('An error occurred while updating the user.');
+        }
+    }
+
+    // Delete User
+    async function deleteUser(userId, userName) {
+        if (confirm(`Are you sure you want to delete user "${userName}"? This action cannot be undone.`)) {
+            try {
+                const response = await fetch(`/api/user/${userId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    alert(`User "${userName}" has been deleted.`);
+                    location.reload();
+                } else {
+                    alert('Error deleting user: ' + result.error);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('An error occurred while deleting the user.');
+            }
+        }
+    }
+
+    // Event listeners for role change
+    const newUserRole = document.getElementById('new_user_role');
+    if (newUserRole) {
+        newUserRole.addEventListener('change', function() {
+            toggleAgeField(this.value, 'new_user_age_container');
+        });
+    }
+
+    const editUserRole = document.getElementById('edit_user_role');
+    if (editUserRole) {
+        editUserRole.addEventListener('change', function() {
+            toggleAgeField(this.value, 'edit_user_age_container');
+        });
+    }
+
+    // Close modals when clicking outside
+    window.onclick = function(event) {
+        const addModal = document.getElementById('addUserModal');
+        const editModal = document.getElementById('editUserModal');
+        if (event.target == addModal) {
+            closeAddUserModal();
+        }
+        if (event.target == editModal) {
+            closeEditUserModal();
+        }
+    }
+    </script>
+</body>
+</html>

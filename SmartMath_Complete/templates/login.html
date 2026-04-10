@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - SmartMath</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+        /* Custom pastel colors */
+        .bg-pastel-blue { background-color: #a8d8ff; }
+        .bg-pastel-lavender { background-color: #e0c7ff; }
+        .bg-pastel-pink { background-color: #ffd1df; }
+        .bg-pastel-peach { background-color: #ffe5b4; }
+        .bg-pastel-mint { background-color: #b7e3d0; }
+        .bg-pastel-yellow { background-color: #fff2b5; }
+        .bg-pastel-purple { background-color: #d9c2f0; }
+        .border-pastel-blue { border-color: #a8d8ff; }
+        .border-pastel-lavender { border-color: #e0c7ff; }
+        .border-pastel-pink { border-color: #ffd1df; }
+        .text-pastel-purple { color: #9b87b8; }
+        .text-pastel-blue { color: #6ba6d9; }
+        .from-pastel-peach { --tw-gradient-from: #ffe5b4; }
+        .to-pastel-pink { --tw-gradient-to: #ffd1df; }
+        .via-pastel-lavender { --tw-gradient-via: #e0c7ff; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-pastel-blue via-pastel-lavender to-pastel-pink min-h-screen flex items-center justify-center p-4">
+    <div class="max-w-md w-full">
+        <!-- Back Button -->
+        <a href="{{ url_for('home') }}" class="inline-block mb-6 px-4 py-2 bg-pastel-peach text-pastel-purple rounded-lg hover:bg-pastel-yellow transition shadow-sm border border-pastel-pink">
+            ← Back to Home
+        </a>
+
+        <!-- Login Card -->
+        <div class="bg-white p-8 rounded-2xl shadow-xl border-4 border-pastel-lavender">
+            <div class="text-center mb-8">
+                <div class="text-6xl mb-4">🎓</div>
+                <h1 class="text-3xl font-bold text-pastel-purple mb-2">SmartMath Login</h1>
+                <p class="text-pastel-blue bg-pastel-lavender bg-opacity-30 p-2 rounded-lg">Enter your name to login (case-insensitive)</p>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="mb-4 p-4 rounded-lg {% if category == 'error' %}bg-pastel-pink text-pastel-purple border border-pastel-pink{% else %}bg-pastel-mint text-pastel-purple border border-pastel-mint{% endif %}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('login') }}" class="space-y-6">
+                <div>
+                    <label for="full_name" class="block text-pastel-purple font-semibold mb-2">
+                        Enter Your Full Name
+                    </label>
+                    <input 
+                        type="text" 
+                        id="full_name" 
+                        name="full_name" 
+                        required
+                        class="w-full px-4 py-3 rounded-lg border-2 border-pastel-lavender focus:outline-none focus:border-pastel-purple focus:ring-2 focus:ring-pastel-pink bg-pastel-lavender bg-opacity-20"
+                        placeholder="e.g., John Doe or Ali Hassan"
+                        autofocus
+                    >
+                    <p class="text-sm text-pastel-blue mt-2">
+                        Case-insensitive (Ali = ali = ALI)
+                    </p>
+                </div>
+
+                <button 
+                    type="submit"
+                    class="w-full py-3 bg-pastel-mint text-pastel-purple font-bold rounded-lg hover:bg-pastel-peach transition border-2 border-pastel-lavender shadow-sm"
+                >
+                    Login
+                </button>
+            </form>
+
+            <div class="mt-8">
+                <p class="text-center text-pastel-blue mb-4">Don't have an account?</p>
+                <a href="{{ url_for('register') }}" 
+                   class="block w-full py-3 bg-pastel-yellow text-pastel-purple font-bold rounded-lg text-center hover:bg-pastel-peach transition border-2 border-pastel-lavender shadow-sm">
+                    Register as New Student
+                </a>
+            </div>
+
+            <!-- Demo Accounts -->
+            <div class="mt-8 p-6 rounded-xl bg-pastel-lavender bg-opacity-40">
+                <p class="font-bold text-pastel-purple text-center mb-4 text-lg">🌈 Demo Accounts - Try These Names</p>
+                
+                <div class="space-y-3">
+                    <div class="bg-pastel-pink p-3 rounded-lg border-2 border-white">
+                        <p class="font-bold text-pastel-purple mb-1">👨‍🎓 Students</p>
+                        <p class="text-pastel-purple">John Doe • Jane Smith • Ali Hassan • Maria Garcia</p>
+                    </div>
+                    
+                    <div class="bg-pastel-mint p-3 rounded-lg border-2 border-white">
+                        <p class="font-bold text-pastel-purple mb-1">👨‍🏫 Teachers</p>
+                        <p class="text-pastel-purple">Emily Johnson • Michael Chen</p>
+                    </div>
+                    
+                    <div class="bg-pastel-blue p-3 rounded-lg border-2 border-white">
+                        <p class="font-bold text-pastel-purple mb-1">🔧 Admin</p>
+                        <p class="text-pastel-purple">Sarah Administrator</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

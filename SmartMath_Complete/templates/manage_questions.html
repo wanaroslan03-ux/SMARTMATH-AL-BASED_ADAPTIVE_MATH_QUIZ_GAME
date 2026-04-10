@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Questions - SmartMath</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        /* Custom pastel colors */
+        .bg-pastel-blue { background-color: #a8d8ff; }
+        .bg-pastel-lavender { background-color: #e0c7ff; }
+        .bg-pastel-pink { background-color: #ffd1df; }
+        .bg-pastel-peach { background-color: #ffe5b4; }
+        .bg-pastel-mint { background-color: #b7e3d0; }
+        .bg-pastel-yellow { background-color: #fff2b5; }
+        .bg-pastel-purple { background-color: #d9c2f0; }
+        .border-pastel-blue { border-color: #a8d8ff; }
+        .border-pastel-lavender { border-color: #e0c7ff; }
+        .border-pastel-pink { border-color: #ffd1df; }
+        .text-pastel-purple { color: #9b87b8; }
+        .text-pastel-blue { color: #6ba6d9; }
+        .from-pastel-peach { --tw-gradient-from: #ffe5b4; }
+        .to-pastel-pink { --tw-gradient-to: #ffd1df; }
+        .via-pastel-lavender { --tw-gradient-via: #e0c7ff; }
+    </style>
+</head>
+<body class="bg-pastel-yellow min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-pastel-purple text-white p-4">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="text-2xl font-bold">🎓 SmartMath Teacher</div>
+            <div class="flex items-center gap-4">
+                <span class="font-semibold">👨‍🏫 {{ session.full_name }}</span>
+                <a href="{{ url_for('teacher_dashboard') }}" class="px-4 py-2 bg-white text-pastel-purple rounded-lg font-semibold hover:bg-gray-100 transition">
+                    ← Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-pastel-purple mb-2">Manage Questions</h1>
+            <p class="text-pastel-blue">Add, edit, or delete math questions for your students</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="mb-6 p-4 rounded-lg {% if category == 'error' %}bg-pastel-pink text-pastel-purple{% else %}bg-pastel-mint text-pastel-purple{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Add Question Form -->
+        <div class="bg-white rounded-2xl shadow-xl p-8 mb-8 fade-in border-2 border-pastel-lavender">
+            <h2 class="text-2xl font-bold text-pastel-purple mb-6">➕ Add New Question</h2>
+            
+            <form method="POST" action="{{ url_for('manage_questions') }}" class="space-y-6">
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="operation" class="block text-pastel-purple font-semibold mb-2">
+                            Operation Type *
+                        </label>
+                        <select 
+                            id="operation" 
+                            name="operation" 
+                            required
+                            class="w-full px-4 py-3 rounded-lg border-2 border-pastel-pink focus:outline-none focus:border-pastel-purple bg-pastel-yellow bg-opacity-30"
+                        >
+                            <option value="">Select operation</option>
+                            <option value="addition">➕ Addition</option>
+                            <option value="subtraction">➖ Subtraction</option>
+                            <option value="multiplication">✖️ Multiplication</option>
+                            <option value="division">➗ Division</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label for="difficulty" class="block text-pastel-purple font-semibold mb-2">
+                            Difficulty Level *
+                        </label>
+                        <select 
+                            id="difficulty" 
+                            name="difficulty" 
+                            required
+                            class="w-full px-4 py-3 rounded-lg border-2 border-pastel-blue focus:outline-none focus:border-pastel-purple bg-pastel-yellow bg-opacity-30"
+                        >
+                            <option value="">Select difficulty</option>
+                            <option value="easy">Easy (Ages 5-6)</option>
+                            <option value="medium">Medium (Ages 7-8)</option>
+                            <option value="hard">Hard (Ages 9-10)</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div>
+                    <label for="question_text" class="block text-pastel-purple font-semibold mb-2">
+                        Question Text *
+                    </label>
+                    <input 
+                        type="text" 
+                        id="question_text" 
+                        name="question_text" 
+                        required
+                        class="w-full px-4 py-3 rounded-lg border-2 border-pastel-lavender focus:outline-none focus:border-pastel-purple bg-pastel-yellow bg-opacity-30"
+                        placeholder="e.g., 25 + 37 = ?"
+                    >
+                </div>
+                
+                <div>
+                    <label for="correct_answer" class="block text-pastel-purple font-semibold mb-2">
+                        Correct Answer *
+                    </label>
+                    <input 
+                        type="number" 
+                        id="correct_answer" 
+                        name="correct_answer" 
+                        required
+                        step="any"
+                        class="w-full px-4 py-3 rounded-lg border-2 border-pastel-mint focus:outline-none focus:border-pastel-purple bg-pastel-yellow bg-opacity-30"
+                        placeholder="Enter the correct answer"
+                    >
+                </div>
+                
+                <div>
+                    <label for="explanation" class="block text-pastel-purple font-semibold mb-2">
+                        Explanation (Optional)
+                    </label>
+                    <textarea 
+                        id="explanation" 
+                        name="explanation" 
+                        rows="3"
+                        class="w-full px-4 py-3 rounded-lg border-2 border-pastel-peach focus:outline-none focus:border-pastel-purple bg-pastel-yellow bg-opacity-30"
+                        placeholder="Explain how to solve this question..."
+                    ></textarea>
+                    <p class="text-sm text-pastel-blue mt-2">This will be shown to students when they get the answer wrong.</p>
+                </div>
+                
+                <div class="flex gap-4">
+                    <button 
+                        type="submit"
+                        class="flex-1 py-4 bg-pastel-mint text-white text-xl font-bold rounded-xl hover:bg-green-300 transition"
+                    >
+                        Add Question
+                    </button>
+                    
+                    <button 
+                        type="reset"
+                        class="flex-1 py-4 bg-pastel-lavender text-white text-xl font-bold rounded-xl hover:bg-purple-300 transition"
+                    >
+                        Clear Form
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Questions List -->
+        <div class="bg-white rounded-2xl shadow-xl p-8 fade-in border-2 border-pastel-pink">
+            <h2 class="text-2xl font-bold text-pastel-purple mb-6">📚 Your Questions ({{ questions|length }})</h2>
+            
+            {% if questions %}
+            <div class="space-y-6">
+                {% for question in questions %}
+                <div class="p-6 rounded-xl border-2 border-pastel-lavender hover:shadow-md transition" id="question-card-{{ question.id }}">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div class="flex-1">
+                            <div class="flex flex-wrap items-center gap-3 mb-3">
+                                <span class="px-3 py-1 bg-pastel-blue text-white rounded-full font-bold capitalize">
+                                    {{ question.operation }}
+                                </span>
+                                <span class="px-3 py-1 {% if question.difficulty == 'easy' %}bg-pastel-mint text-white{% elif question.difficulty == 'medium' %}bg-pastel-peach text-white{% else %}bg-pastel-pink text-white{% endif %} rounded-full font-bold uppercase">
+                                    {{ question.difficulty }}
+                                </span>
+                            </div>
+                            
+                            <h3 class="text-xl font-bold text-pastel-purple mb-2">{{ question.question_text }}</h3>
+                            
+                            <div class="space-y-2">
+                                <p class="text-pastel-blue">
+                                    <span class="font-semibold">Correct Answer:</span> 
+                                    <span class="text-lg font-bold text-pastel-mint">{{ question.correct_answer }}</span>
+                                </p>
+                                
+                                {% if question.explanation %}
+                                <p class="text-pastel-blue">
+                                    <span class="font-semibold">Explanation:</span> {{ question.explanation }}
+                                </p>
+                                {% endif %}
+                                
+                                <p class="text-sm text-pastel-blue">
+                                    Created: {{ question.created_at.strftime('%Y-%m-%d') }}
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex gap-2">
+                            <!-- Edit Button (Now Working) -->
+                            <button 
+                                onclick="editQuestion({{ question.id }}, '{{ question.question_text|replace("'", "\\'") }}', '{{ question.correct_answer }}', '{{ question.operation }}', '{{ question.difficulty }}', '{{ question.explanation|replace("'", "\\'") if question.explanation else '' }}')"
+                                class="px-4 py-2 bg-pastel-blue text-white rounded-lg font-semibold hover:bg-blue-300 transition"
+                            >
+                                ✏️ Edit
+                            </button>
+                            
+                            <!-- Delete Button -->
+                            <button 
+                                class="delete-question-btn px-4 py-2 bg-pastel-pink text-white rounded-lg font-semibold hover:bg-pink-300 transition"
+                                data-question-id="{{ question.id }}"
+                                data-question-text="{{ question.question_text }}"
+                            >
+                                🗑️ Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-12">
+                <div class="text-6xl mb-4">📝</div>
+                <h3 class="text-2xl font-bold text-pastel-purple mb-4">No Questions Yet</h3>
+                <p class="text-pastel-blue mb-6">Add your first question using the form above!</p>
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div class="p-4 bg-pastel-blue bg-opacity-20 rounded-xl">
+                        <p class="font-bold text-pastel-blue mb-2">Addition</p>
+                        <p class="text-pastel-blue">e.g., 5 + 3 = 8</p>
+                    </div>
+                    <div class="p-4 bg-pastel-mint bg-opacity-20 rounded-xl">
+                        <p class="font-bold text-pastel-mint mb-2">Subtraction</p>
+                        <p class="text-pastel-mint">e.g., 10 - 4 = 6</p>
+                    </div>
+                    <div class="p-4 bg-pastel-lavender bg-opacity-20 rounded-xl">
+                        <p class="font-bold text-pastel-lavender mb-2">Multiplication</p>
+                        <p class="text-pastel-lavender">e.g., 3 × 4 = 12</p>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Question Statistics -->
+            {% if questions %}
+            <div class="mt-8 pt-8 border-t border-pastel-lavender">
+                <h3 class="text-xl font-bold text-pastel-purple mb-6">📊 Question Statistics</h3>
+                <div class="grid md:grid-cols-4 gap-6">
+                    <div class="text-center p-4 bg-pastel-peach bg-opacity-20 rounded-xl">
+                        <p class="text-pastel-purple">Total Questions</p>
+                        <p class="text-3xl font-bold text-pastel-peach">{{ questions|length }}</p>
+                    </div>
+                    
+                    {% set operations = ['addition', 'subtraction', 'multiplication', 'division'] %}
+                    {% for op in operations %}
+                    {% set op_count = questions|selectattr('operation', 'equalto', op)|list|length %}
+                    <div class="text-center p-4 {% if op == 'addition' %}bg-pastel-blue bg-opacity-20{% elif op == 'subtraction' %}bg-pastel-mint bg-opacity-20{% elif op == 'multiplication' %}bg-pastel-pink bg-opacity-20{% else %}bg-pastel-peach bg-opacity-20{% endif %} rounded-xl">
+                        <p class="capitalize text-pastel-purple">{{ op }}</p>
+                        <p class="text-3xl font-bold {% if op == 'addition' %}text-pastel-blue{% elif op == 'subtraction' %}text-pastel-mint{% elif op == 'multiplication' %}text-pastel-pink{% else %}text-pastel-peach{% endif %}">
+                            {{ op_count }}
+                        </p>
+                        <p class="text-sm text-pastel-blue">
+                            {{ ((op_count / questions|length) * 100)|round(1) if questions|length > 0 else 0 }}%
+                        </p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Question Guidelines -->
+        <div class="mt-8 bg-gradient-to-r from-pastel-blue via-pastel-mint to-pastel-peach rounded-2xl p-8">
+            <h3 class="text-2xl font-bold text-white mb-6">📝 Question Creation Guidelines</h3>
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="p-4 bg-white rounded-xl border-2 border-pastel-blue">
+                    <h4 class="font-bold text-pastel-blue mb-3">For Ages 5-6 (Easy)</h4>
+                    <ul class="text-pastel-blue space-y-2">
+                        <li>• Numbers 1-10 only</li>
+                        <li>• Simple addition/subtraction</li>
+                        <li>• Use pictures if possible</li>
+                        <li>• Whole numbers only</li>
+                    </ul>
+                </div>
+                
+                <div class="p-4 bg-white rounded-xl border-2 border-pastel-mint">
+                    <h4 class="font-bold text-pastel-mint mb-3">For Ages 7-8 (Medium)</h4>
+                    <ul class="text-pastel-mint space-y-2">
+                        <li>• Numbers 1-50</li>
+                        <li>• Introduce multiplication tables</li>
+                        <li>• Simple word problems</li>
+                        <li>• Two-digit operations</li>
+                    </ul>
+                </div>
+                
+                <div class="p-4 bg-white rounded-xl border-2 border-pastel-pink">
+                    <h4 class="font-bold text-pastel-pink mb-3">For Ages 9-10 (Hard)</h4>
+                    <ul class="text-pastel-pink space-y-2">
+                        <li>• Numbers 1-100</li>
+                        <li>• All four operations</li>
+                        <li>• Multi-step problems</li>
+                        <li>• Simple fractions</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Question Modal -->
+    <div id="editQuestionModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-2xl p-8 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold text-pastel-purple">✏️ Edit Question</h3>
+                <button onclick="closeEditModal()" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+            </div>
+            
+            <form id="editQuestionForm" onsubmit="submitEditQuestion(event)">
+                <input type="hidden" id="edit_question_id">
+                
+                <div class="grid md:grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <label class="block text-pastel-purple font-semibold mb-2">Operation Type *</label>
+                        <select id="edit_operation" required class="w-full px-4 py-2 rounded-lg border-2 border-pastel-lavender focus:outline-none focus:border-pastel-purple">
+                            <option value="addition">➕ Addition</option>
+                            <option value="subtraction">➖ Subtraction</option>
+                            <option value="multiplication">✖️ Multiplication</option>
+                            <option value="division">➗ Division</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-pastel-purple font-semibold mb-2">Difficulty Level *</label>
+                        <select id="edit_difficulty" required class="w-full px-4 py-2 rounded-lg border-2 border-pastel-lavender focus:outline-none focus:border-pastel-purple">
+                            <option value="easy">Easy (Ages 5-6)</option>
+                            <option value="medium">Medium (Ages 7-8)</option>
+                            <option value="hard">Hard (Ages 9-10)</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="mb-6">
+                    <label class="block text-pastel-purple font-semibold mb-2">Question Text *</label>
+                    <input type="text" id="edit_question_text" required class="w-full px-4 py-2 rounded-lg border-2 border-pastel-lavender focus:outline-none focus:border-pastel-purple">
+                </div>
+                
+                <div class="mb-6">
+                    <label class="block text-pastel-purple font-semibold mb-2">Correct Answer *</label>
+                    <input type="number" id="edit_correct_answer" required step="any" class="w-full px-4 py-2 rounded-lg border-2 border-pastel-lavender focus:outline-none focus:border-pastel-purple">
+                </div>
+                
+                <div class="mb-6">
+                    <label class="block text-pastel-purple font-semibold mb-2">Explanation (Optional)</label>
+                    <textarea id="edit_explanation" rows="3" class="w-full px-4 py-2 rounded-lg border-2 border-pastel-lavender focus:outline-none focus:border-pastel-purple"></textarea>
+                </div>
+                
+                <div class="flex gap-4">
+                    <button type="submit" class="flex-1 py-3 bg-pastel-mint text-white font-bold rounded-lg hover:bg-green-300 transition">
+                        Save Changes
+                    </button>
+                    <button type="button" onclick="closeEditModal()" class="flex-1 py-3 bg-pastel-lavender text-white font-bold rounded-lg hover:bg-purple-300 transition">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script>
+    // Edit Question Functions
+    function editQuestion(id, questionText, correctAnswer, operation, difficulty, explanation) {
+        document.getElementById('edit_question_id').value = id;
+        document.getElementById('edit_question_text').value = questionText;
+        document.getElementById('edit_correct_answer').value = correctAnswer;
+        document.getElementById('edit_operation').value = operation;
+        document.getElementById('edit_difficulty').value = difficulty;
+        document.getElementById('edit_explanation').value = explanation || '';
+        
+        document.getElementById('editQuestionModal').classList.remove('hidden');
+        document.getElementById('editQuestionModal').classList.add('flex');
+    }
+    
+    function closeEditModal() {
+        document.getElementById('editQuestionModal').classList.add('hidden');
+        document.getElementById('editQuestionModal').classList.remove('flex');
+    }
+    
+    async function submitEditQuestion(event) {
+        event.preventDefault();
+        
+        const questionId = document.getElementById('edit_question_id').value;
+        const questionText = document.getElementById('edit_question_text').value;
+        const correctAnswer = document.getElementById('edit_correct_answer').value;
+        const operation = document.getElementById('edit_operation').value;
+        const difficulty = document.getElementById('edit_difficulty').value;
+        const explanation = document.getElementById('edit_explanation').value;
+        
+        try {
+            const response = await fetch(`/api/question/${questionId}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    question_text: questionText,
+                    correct_answer: parseFloat(correctAnswer),
+                    operation: operation,
+                    difficulty: difficulty,
+                    explanation: explanation
+                })
+            });
+            
+            const result = await response.json();
+            
+            if (response.ok) {
+                alert('Question updated successfully!');
+                closeEditModal();
+                location.reload();
+            } else {
+                alert('Error: ' + (result.error || 'Failed to update question'));
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('An error occurred while updating the question.');
+        }
+    }
+    
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+        const modal = document.getElementById('editQuestionModal');
+        if (event.target == modal) {
+            closeEditModal();
+        }
+    }
+    </script>
+</body>
+</html>
